@@ -1,15 +1,13 @@
-'use client';
-
 import React, { useState, useEffect, useCallback } from 'react';
-import { Task, CreateTaskInput, TaskStatus } from '@/lib/types';
-import { fetchFromApi } from '@/lib/api-client';
-import { Navbar } from '@/components/Navbar';
-import { KanbanBoard } from '@/components/KanbanBoard';
-import { TaskModal } from '@/components/TaskModal';
-import { HowItWorksModal } from '@/components/HowItWorksModal';
-import { ConnectLlmModal } from '@/components/ConnectLlmModal';
+import { Task, CreateTaskInput, TaskStatus } from './lib/types';
+import { fetchFromApi } from './lib/api-client';
+import { Navbar } from './components/Navbar';
+import { KanbanBoard } from './components/KanbanBoard';
+import { TaskModal } from './components/TaskModal';
+import { HowItWorksModal } from './components/HowItWorksModal';
+import { ConnectLlmModal } from './components/ConnectLlmModal';
 
-export default function Home() {
+export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
@@ -25,7 +23,7 @@ export default function Home() {
     try {
       if (showSpinner) setIsRefreshing(true);
       const data = await fetchFromApi('tasks');
-      if (data.success) setTasks(data.tasks);
+      if (data && data.success) setTasks(data.tasks);
     } catch (err) {
       console.error('Failed to load tasks:', err);
     } finally {
@@ -71,7 +69,6 @@ export default function Home() {
         prev.map((t) => (t.id === id ? { ...t, status: newStatus } : t))
       );
 
-      // Support both Laravel move endpoint (/tasks/:id/move) and direct patch
       await fetchFromApi(`tasks/${id}/move`, {
         method: 'PATCH',
         body: JSON.stringify({ status: newStatus }),

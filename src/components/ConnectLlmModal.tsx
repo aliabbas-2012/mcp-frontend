@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { X, Copy, Check, Cpu } from 'lucide-react';
 
@@ -14,15 +12,17 @@ export const ConnectLlmModal: React.FC<ConnectLlmModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  // Resolve API URL from Environment Variable (or dynamic window origin)
+  // Resolve API URL from Vite ENV or window location
   const envApiUrl =
-    process.env.NEXT_PUBLIC_KANBAN_API_URL ||
-    (process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, '')}/api` : null);
+    (import.meta as any).env?.VITE_KANBAN_API_URL ||
+    (import.meta as any).env?.NEXT_PUBLIC_KANBAN_API_URL;
 
   const apiBaseUrl =
     envApiUrl ||
     (typeof window !== 'undefined'
-      ? `${window.location.origin}/api`
+      ? (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+          ? 'http://127.0.0.1:8000/api'
+          : `${window.location.origin}/api`)
       : 'http://127.0.0.1:8000/api');
 
   const claudeConfig = JSON.stringify(
@@ -78,7 +78,7 @@ Environment: KANBAN_API_URL=${apiBaseUrl}`;
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2">
           <div className="flex items-center gap-2 text-xs text-emerald-400">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-semibold">Configured API URL (from .env):</span>
+            <span className="font-semibold">Configured API URL:</span>
             <span className="font-mono text-emerald-300">{apiBaseUrl}</span>
           </div>
           <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
